@@ -859,33 +859,32 @@ internal static class AntiHack2
                 const results = [];
                 const lines = content.split('\n');
 
-                // --- isFemale (via recyling anchor) ---
+                // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
-    if (line.startsWith('public bool recyling; //')) {
-        // Agli 3 lines mein private bool <AnyWord>k__BackingField dhoondo
-        for (let j = i + 1; j < lines.length && j <= i + 8; j++) {
-            const nextLine = lines[j].trim();
-            const backingMatch = nextLine.match(
-                /^private\s+bool\s+<([A-Za-z0-9_]+)>k__BackingField;\s*\/\/\s*(0x[0-9A-Fa-f]+)/
-            );
-            if (backingMatch) {
-                results.push({
-                    label: 'isFemale',
-                    offset: backingMatch[2],
-                    class: 'Unknown',
-                    typedef: 'N/A',
-                    line: nextLine,
-                    type: 'bool',
-                    field: `<${backingMatch[1]}>k__BackingField`
-                });
-                break;
-            }
-        }
-        break; // recyling mil gaya, aage mat dhoondo
-    }
-}
+    if (!line.startsWith('public bool recyling; //')) continue;
 
+    for (let j = i + 1; j < lines.length && j <= i + 8; j++) {
+        const nextLine = lines[j].trim();
+        const m = nextLine.match(
+            /^private\s+bool\s+<[A-Za-z0-9_]+>k__BackingField;\s*\/\/\s*(0x[0-9A-Fa-f]+)/
+        );
+        if (m) {
+            results.push({
+                label: 'isFemale',
+                offset: m[1],
+                class: 'Unknown',
+                typedef: 'N/A',
+                line: nextLine,
+                type: 'bool',
+                field: nextLine.match(/<([A-Za-z0-9_]+)>/)[1]
+            });
+            break;
+        }
+    }
+    break; // anchor mil gaya, aage mat dhoondo
+}
+             
                 // --- StaticClass ---
                 for (const line of lines) {
                     if (line.includes('private float shb5;') && line.includes('0x5C')) {
@@ -2307,10 +2306,10 @@ if (playerMatch2) {
                     class: 'BaseProfileInfo',
                     manual: 'In BaseProfileInfo class, find "public int RankPoint; // 0x5C" (marked "-BRPoints").'
                 },
-             'isFemale': { 
-    pattern: 'public bool recyling; //', 
-    class: 'Unknown', 
-    manual: 'Find "public bool recyling; //" then NEXT line "private bool <AnyWord>k__BackingField; // 0x830"' 
+             'isFemale': {
+    pattern: 'public bool recyling; //',
+    class: 'Unknown',
+    manual: 'Find "public bool recyling; //" then first "private bool <AnyWord>k__BackingField; // 0x..." in next 8 lines'
 },
             };
 
