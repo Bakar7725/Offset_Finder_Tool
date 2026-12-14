@@ -1585,7 +1585,7 @@ for (let i = 0; i < lines.length; i++) {
                         if (offsetMatch) {
                             const fieldMatch = stripped.match(/protected Collider (\w+);/);
                             results.push({
-                                label: 'AimbotVisible',
+                                label: 'AimbotVisible / Head-Collider',
                                 offset: offsetMatch[0],
                                 class: 'Player',
                                 typedef: 'N/A',
