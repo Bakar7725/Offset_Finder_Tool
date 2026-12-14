@@ -884,6 +884,24 @@ for (let i = 0; i < lines.length; i++) {
     }
     break; // anchor mil gaya, aage mat dhoondo
 }
+
+             // --- LootTransformComponent: direct find 'private LTransform lTransform; // 0x...' ---
+for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const m = line.match(/^private\s+LTransform\s+lTransform;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+    if (m) {
+        results.push({
+            label: 'LootTransformComponent',
+            offset: m[1],
+            class: 'Unknown',
+            typedef: 'N/A',
+            line: line,
+            type: 'LTransform',
+            field: 'lTransform'
+        });
+        break;
+    }
+}
              
                 // --- StaticClass ---
                 for (const line of lines) {
@@ -2308,8 +2326,13 @@ if (playerMatch2) {
                 },
              'isFemale': {
     pattern: 'public bool recyling; //',
-    class: 'Unknown',
+    class: 'Player',
     manual: 'Find "public bool recyling; //" then first "private bool <AnyWord>k__BackingField; // 0x..." in next 8 lines'
+},
+             'LootTransformComponent': {
+    pattern: 'private LTransform lTransform; //',
+    class: 'LEntity',
+    manual: 'Search for "private LTransform lTransform; // 0x..."'
 },
             };
 
