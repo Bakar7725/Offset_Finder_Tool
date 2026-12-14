@@ -895,6 +895,35 @@ for (let i = 0; i < lines.length; i++) {
     break; // anchor mil gaya, aage mat dhoondo
 }
 
+              const lootPickup = results.find(r => r.label === 'LootPickupList');
+    if (lootPickup) {
+        const fieldNameMatch = lootPickup.line.match(/protected\s+List<[^>]+>\s+(\w+);/);
+        const fieldName = fieldNameMatch ? fieldNameMatch[1] : null;
+
+        if (fieldName) {
+            const sameFieldRe = new RegExp(
+                `^protected\\s+List<[^>]+>\\s+${fieldName};\\s*//\\s*(0x[0-9A-Fa-f]+)`
+            );
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                const m = line.match(sameFieldRe);
+                if (m && m[1] !== lootPickup.offset) {
+                    results.push({
+                        label: 'LootPickupListAlt',
+                        offset: m[1],
+                        class: 'LevelContainerBase',
+                        typedef: 'N/A',
+                        line: line,
+                        type: 'List',
+                        field: fieldName
+                    });
+                    break;
+                }
+            }
+        }
+    }
+
                 // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -2374,6 +2403,11 @@ if (playerMatch2) {
     pattern: 'protected List<',
     class: 'LevelContainerBase',
     manual: 'Find "public class LevelContainerBase : BaseLevelObject, IPVSItemActive //" then first "protected List<...> ...; // 0x..." in class body'
+},
+             'LootPickupListAlt': {
+    pattern: 'protected List<',
+    class: 'LevelContainerBase',
+    manual: 'Same field name as LootPickupList (JHAHAGDOAHJ) but different offset (e.g. 0xC4). Search for "protected List<...> JHAHAGDOAHJ; // 0x..."'
 },
             };
 
