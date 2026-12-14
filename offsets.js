@@ -864,7 +864,7 @@ for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     if (line.startsWith('public bool recyling; //')) {
         // Agli 3 lines mein private bool <AnyWord>k__BackingField dhoondo
-        for (let j = i + 1; j < lines.length && j <= i + 3; j++) {
+        for (let j = i + 1; j < lines.length && j <= i + 8; j++) {
             const nextLine = lines[j].trim();
             const backingMatch = nextLine.match(
                 /^private\s+bool\s+<([A-Za-z0-9_]+)>k__BackingField;\s*\/\/\s*(0x[0-9A-Fa-f]+)/
