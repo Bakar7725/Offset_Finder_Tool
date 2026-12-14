@@ -859,6 +859,42 @@ internal static class AntiHack2
                 const results = [];
                 const lines = content.split('\n');
 
+             // --- LootPickupList: find 'public class LevelContainerBase : BaseLevelObject, IPVSItemActive //' then first 'protected List<...>' in class body ---
+for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line.startsWith('public class LevelContainerBase : BaseLevelObject, IPVSItemActive //')) continue;
+
+    // Class body start ({ line) dhoondo
+    let braceLine = -1;
+    for (let k = i; k < Math.min(i + 5, lines.length); k++) {
+        if (lines[k].includes('{')) { braceLine = k; break; }
+    }
+    if (braceLine === -1) break;
+
+    // Class body mein first 'protected List<...> ... // 0x...' dhoondo
+    for (let j = braceLine + 1; j < lines.length; j++) {
+        const bodyLine = lines[j].trim();
+
+        // Class khatam? (closing brace at column 0)
+        if (bodyLine === '}' || bodyLine.startsWith('}')) break;
+
+        const m = bodyLine.match(/^protected\s+List<[^>]+>\s+\w+;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+        if (m) {
+            results.push({
+                label: 'LootPickupList',
+                offset: m[1],
+                class: 'LevelContainerBase',
+                typedef: 'N/A',
+                line: bodyLine,
+                type: 'List',
+                field: bodyLine.match(/protected\s+List<[^>]+>\s+(\w+);/)[1]
+            });
+            break;
+        }
+    }
+    break; // anchor mil gaya, aage mat dhoondo
+}
+
                 // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -2333,6 +2369,11 @@ if (playerMatch2) {
     pattern: 'private LTransform lTransform; //',
     class: 'LEntity',
     manual: 'Search for "private LTransform lTransform; // 0x..."'
+},
+             'LootPickupList': {
+    pattern: 'protected List<',
+    class: 'LevelContainerBase',
+    manual: 'Find "public class LevelContainerBase : BaseLevelObject, IPVSItemActive //" then first "protected List<...> ...; // 0x..." in class body'
 },
             };
 
