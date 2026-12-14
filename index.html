@@ -206,9 +206,79 @@
         .content-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; overflow: hidden; height: 100%; }
         .block-wrapper { display: none; flex-direction: column; background: #000000; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; height: 100%; }
         .block-wrapper.show { display: flex; }
-        .block-header { background: var(--bg-panel); padding: 14px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;}
-        .block-title { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--red-primary); text-transform: uppercase; letter-spacing: 0.5px; }
-        .block-count { font-family: var(--font-mono); font-size: 12px; background: rgba(255, 45, 85, 0.1); padding: 2px 8px; border-radius: 4px; color: var(--red-primary); }
+        .block-header { 
+            background: var(--bg-panel); 
+            padding: 12px 20px; 
+            border-bottom: 1px solid var(--border-color); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-shrink: 0;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .block-title { font-family: var(--font-ui); font-size: 14px; font-weight: 700; color: var(--red-primary); text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+        .block-count { font-family: var(--font-mono); font-size: 12px; background: rgba(255, 45, 85, 0.1); padding: 2px 8px; border-radius: 4px; color: var(--red-primary); white-space: nowrap; }
+        
+        /* SEARCH BOX FOR OFFSETS */
+        .block-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 140px;
+            max-width: 240px;
+        }
+        .block-search-input {
+            width: 100%;
+            background: #08080b;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 26px 6px 28px;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .block-search-input::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+        .block-search-input:focus {
+            border-color: var(--red-primary);
+            box-shadow: 0 0 8px rgba(255, 45, 85, 0.25);
+            background: #0c0c11;
+        }
+        .block-search-icon {
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 13px;
+            height: 13px;
+            fill: var(--text-muted);
+            pointer-events: none;
+        }
+        .block-search-input:focus + .block-search-icon,
+        .block-search-wrap:focus-within .block-search-icon {
+            fill: var(--red-primary);
+        }
+        .block-search-clear {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 11px;
+            padding: 2px 4px;
+            display: none;
+            line-height: 1;
+        }
+        .block-search-clear.show { display: block; }
+        .block-search-clear:hover { color: var(--red-primary); }
+
         .block-grid { padding: 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px; }
         
         /* ==========================================
@@ -536,6 +606,14 @@
                 <div class="block-wrapper" id="generalBox">
                     <div class="block-header">
                         <span class="block-title">General Offsets</span>
+                        
+                        <!-- SEARCH BOX: GENERAL OFFSETS -->
+                        <div class="block-search-wrap">
+                            <svg class="block-search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            <input type="text" id="searchGeneral" class="block-search-input" placeholder="Search general..." autocomplete="off">
+                            <button type="button" class="block-search-clear" id="clearSearchGeneral" title="Clear">✕</button>
+                        </div>
+
                         <span class="block-count" id="generalHeaderCount">0</span>
                     </div>
                     <div class="block-grid" id="generalOutput"></div>
@@ -544,6 +622,14 @@
                 <div class="block-wrapper" id="bonesBox">
                     <div class="block-header">
                         <span class="block-title">Bones Offsets</span>
+
+                        <!-- SEARCH BOX: BONES OFFSETS -->
+                        <div class="block-search-wrap">
+                            <svg class="block-search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                            <input type="text" id="searchBones" class="block-search-input" placeholder="Search bones..." autocomplete="off">
+                            <button type="button" class="block-search-clear" id="clearSearchBones" title="Clear">✕</button>
+                        </div>
+
                         <span class="block-count" id="bonesHeaderCount">0</span>
                     </div>
                     <div class="block-grid" id="bonesOutput"></div>
@@ -593,6 +679,12 @@
             const bonesHeaderCount = document.getElementById('bonesHeaderCount');
             const mobileHeaderTitle = document.getElementById('mobileHeaderTitle');
             
+            // Search elements
+            const searchGeneral = document.getElementById('searchGeneral');
+            const clearSearchGeneral = document.getElementById('clearSearchGeneral');
+            const searchBones = document.getElementById('searchBones');
+            const clearSearchBones = document.getElementById('clearSearchBones');
+            
             const guideModal = document.getElementById('guideModal');
             const modalTitle = document.getElementById('modalTitle');
             const modalContent = document.getElementById('modalContent');
@@ -633,19 +725,88 @@
                 }
             });
 
-            // Mobile Menu Actions — DIRECT DOWNLOAD (no popup)
-mobileBtnAntiHack.addEventListener('click', () => {
-    mobileMenuOverlay.classList.remove('show');
-    triggerDownload(getAntiHackGuide(), 'AntiCheat_Guide.txt');
-});
-mobileBtnInitBase.addEventListener('click', () => {
-    mobileMenuOverlay.classList.remove('show');
-    triggerDownload(getInitBaseGuide(), 'InitBaseFinder_Guide.txt');
-});
-mobileBtnCloth.addEventListener('click', () => {
-    mobileMenuOverlay.classList.remove('show');
-    triggerDownload(getClothGuide(), 'ClothOffset_Guide.txt');
-});
+            // Mobile Menu Actions — DIRECT DOWNLOAD
+            mobileBtnAntiHack.addEventListener('click', () => {
+                mobileMenuOverlay.classList.remove('show');
+                triggerDownload(getAntiHackGuide(), 'AntiCheat_Guide.txt');
+            });
+            mobileBtnInitBase.addEventListener('click', () => {
+                mobileMenuOverlay.classList.remove('show');
+                triggerDownload(getInitBaseGuide(), 'InitBaseFinder_Guide.txt');
+            });
+            mobileBtnCloth.addEventListener('click', () => {
+                mobileMenuOverlay.classList.remove('show');
+                triggerDownload(getClothGuide(), 'ClothOffset_Guide.txt');
+            });
+
+            // ==========================================
+            // SEARCH LOGIC (General + Bones)
+            // ==========================================
+            function applySearchFilter() {
+                const genQuery = searchGeneral.value.trim().toLowerCase();
+                const bnsQuery = searchBones.value.trim().toLowerCase();
+
+                clearSearchGeneral.classList.toggle('show', genQuery.length > 0);
+                clearSearchBones.classList.toggle('show', bnsQuery.length > 0);
+
+                // Filter General cards
+                let genVisibleCount = 0;
+                const genCards = generalOutput.querySelectorAll('.offset-card');
+                genCards.forEach(card => {
+                    const name = (card.dataset.name || '').toLowerCase();
+                    const offset = (card.dataset.offset || '').toLowerCase();
+                    const match = !genQuery || name.includes(genQuery) || offset.includes(genQuery);
+                    card.style.display = match ? '' : 'none';
+                    if (match) genVisibleCount++;
+                });
+
+                // Update General header count
+                if (activeFileIndex !== -1) {
+                    const data = uploadedFiles[activeFileIndex];
+                    if (genQuery) {
+                        generalHeaderCount.textContent = `${genVisibleCount}/${data.general.length}`;
+                    } else {
+                        generalHeaderCount.textContent = data.general.length;
+                    }
+                }
+
+                // Filter Bones cards
+                let bnsVisibleCount = 0;
+                const bnsCards = bonesOutput.querySelectorAll('.offset-card');
+                bnsCards.forEach(card => {
+                    const name = (card.dataset.name || '').toLowerCase();
+                    const offset = (card.dataset.offset || '').toLowerCase();
+                    const match = !bnsQuery || name.includes(bnsQuery) || offset.includes(bnsQuery);
+                    card.style.display = match ? '' : 'none';
+                    if (match) bnsVisibleCount++;
+                });
+
+                // Update Bones header count
+                if (activeFileIndex !== -1) {
+                    const data = uploadedFiles[activeFileIndex];
+                    if (bnsQuery) {
+                        bonesHeaderCount.textContent = `${bnsVisibleCount}/${data.bones.length}`;
+                    } else {
+                        bonesHeaderCount.textContent = data.bones.length;
+                    }
+                }
+            }
+
+            searchGeneral.addEventListener('input', applySearchFilter);
+            searchBones.addEventListener('input', applySearchFilter);
+
+            clearSearchGeneral.addEventListener('click', () => {
+                searchGeneral.value = '';
+                applySearchFilter();
+                searchGeneral.focus();
+            });
+            clearSearchBones.addEventListener('click', () => {
+                searchBones.value = '';
+                applySearchFilter();
+                searchBones.focus();
+            });
+
+            // ==========================================
 
             dropZone.addEventListener('click', () => fileInput.click());
             
@@ -775,6 +936,12 @@ mobileBtnCloth.addEventListener('click', () => {
                     notifCount.classList.remove('show');
                 }
 
+                // Clear search on file switch
+                searchGeneral.value = '';
+                searchBones.value = '';
+                clearSearchGeneral.classList.remove('show');
+                clearSearchBones.classList.remove('show');
+
                 if (data.general.length > 0) {
                     renderCards(data.general, generalOutput);
                     generalHeaderCount.textContent = data.general.length;
@@ -790,6 +957,9 @@ mobileBtnCloth.addEventListener('click', () => {
                 } else {
                     bonesBox.classList.remove('show');
                 }
+
+                // Ensure filters apply cleanly
+                applySearchFilter();
             }
 
             window.removeFile = function(index) {
@@ -809,12 +979,14 @@ mobileBtnCloth.addEventListener('click', () => {
                 }
             }
 
-            // UPDATED: Render Cards with Inner Wrapper for Wave Overflow
+            // Render Cards with data-name and data-offset for search
             function renderCards(results, container) {
                 container.innerHTML = '';
                 results.forEach(res => {
                     const card = document.createElement('div');
                     card.className = 'offset-card';
+                    card.dataset.name = res.label || '';
+                    card.dataset.offset = res.offset || '';
                     
                     const cleanLine = (res.line || '').replace(/\n/g, ' ').trim();
                     
@@ -912,19 +1084,19 @@ mobileBtnCloth.addEventListener('click', () => {
             });
 
             function triggerDownload(content, filename) {
-    const blob = new Blob([content], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }, 150);
-}
+                const blob = new Blob([content], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 150);
+            }
 
             window.downloadDirect = function(index) {
                 const data = uploadedFiles[index];
