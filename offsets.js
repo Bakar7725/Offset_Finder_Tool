@@ -912,7 +912,7 @@ for (let i = 0; i < lines.length; i++) {
                     results.push({
                         label: 'LootPickupListAlt',
                         offset: m[1],
-                        class: 'LevelContainerBase',
+                        class: 'Unknown',
                         typedef: 'N/A',
                         line: line,
                         type: 'List',
@@ -2406,7 +2406,7 @@ if (playerMatch2) {
 },
              'LootPickupListAlt': {
     pattern: 'protected List<',
-    class: 'LevelContainerBase',
+    class: 'Unknown',
     manual: 'Same field name as LootPickupList (JHAHAGDOAHJ) but different offset (e.g. 0xC4). Search for "protected List<...> JHAHAGDOAHJ; // 0x..."'
 },
             };
