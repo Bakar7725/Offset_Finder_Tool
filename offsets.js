@@ -1574,12 +1574,40 @@ for (let i = 0; i < lines.length; i++) {
                     }
                 }
 
-                // --- AimbotVisible --- //both methodes
-                let found = false;
+                // --- AimbotVisible (both methods) ---
 
-// ---- Method 1: original ITransformNode count approach ----
+// Helper: extract only the `class Player : AttackableEntity` block
+function extractPlayerClassLines(lines) {
+    let start = -1;
+    for (let i = 0; i < lines.length; i++) {
+        if (lines[i].includes('class Player : AttackableEntity')) {
+            start = i;
+            break;
+        }
+    }
+    if (start === -1) return { start: -1, lines };
+
+    let end = lines.length;
+    for (let j = start + 1; j < lines.length; j++) {
+        const s = lines[j].trim();
+        if (s.startsWith('// Namespace:') ||
+            (s.startsWith('class ') && !s.includes('Player'))) {
+            end = j;
+            break;
+        }
+    }
+    return { start, lines: lines.slice(start, end) };
+}
+
+// Extract Player class slice
+const { start: playerStart, lines: playerLines } = extractPlayerClassLines(lines);
+console.log(`[AimbotVisible] Player class found at line ${playerStart + 1}, scanning ${playerLines.length} lines.`);
+
+let found = false;
+
+// ---- Method 1: ITransformNode count approach ----
 let itransformCount = 0;
-for (const line of lines) {
+for (const line of playerLines) {
     const stripped = line.trim();
     if (stripped.startsWith('protected ITransformNode ')) {
         itransformCount++;
@@ -1597,9 +1625,12 @@ for (const line of lines) {
                 field: fieldMatch ? fieldMatch[1] : 'Unknown'
             });
             found = true;
+            console.log(`[AimbotVisible] Method 1 hit: ${fieldMatch ? fieldMatch[1] : '?'} @ ${offsetMatch[0]}`);
             break;
         }
-    } else if (stripped && !stripped.startsWith('protected ITransformNode ') && !stripped.startsWith('protected Collider ')) {
+    } else if (stripped &&
+               !stripped.startsWith('protected ITransformNode ') &&
+               !stripped.startsWith('protected Collider ')) {
         if (itransformCount < 6) itransformCount = 0;
     }
 }
@@ -1607,20 +1638,17 @@ for (const line of lines) {
 // ---- Method 2: fallback — anchor on NewPlayerAnimationSystemComponent, search backwards ----
 if (!found) {
     let targetIndex = -1;
-
-    // First pass: find the anchor line
-    for (let i = 0; i < lines.length; i++) {
-        const stripped = lines[i].trim();
+    for (let i = 0; i < playerLines.length; i++) {
+        const stripped = playerLines[i].trim();
         if (stripped.startsWith('protected NewPlayerAnimationSystemComponent ')) {
             targetIndex = i;
             break;
         }
     }
 
-    // Second pass: search backwards from the anchor for 'protected Collider'
     if (targetIndex > 0) {
         for (let i = targetIndex - 1; i >= 0; i--) {
-            const stripped = lines[i].trim();
+            const stripped = playerLines[i].trim();
             if (stripped.startsWith('protected Collider ')) {
                 const offsetMatch = stripped.match(/0x[0-9A-Fa-f]+/);
                 if (offsetMatch) {
@@ -1635,6 +1663,7 @@ if (!found) {
                         field: fieldMatch ? fieldMatch[1] : 'Unknown'
                     });
                     found = true;
+                    console.log(`[AimbotVisible] Method 2 hit: ${fieldMatch ? fieldMatch[1] : '?'} @ ${offsetMatch[0]}`);
                     break;
                 }
             }
@@ -1642,6 +1671,9 @@ if (!found) {
     }
 }
 
+if (!found) {
+    console.log('[AimbotVisible] Not found via either method.');
+}
                 // --- MainCameraTransform ---
                 for (const line of lines) {
                     const stripped = line.trim();
