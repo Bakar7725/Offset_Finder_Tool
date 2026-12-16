@@ -1574,31 +1574,73 @@ for (let i = 0; i < lines.length; i++) {
                     }
                 }
 
-                // --- AimbotVisible ---
-                let itransformCount = 0;
-                for (const line of lines) {
-                    const stripped = line.trim();
-                    if (stripped.startsWith('protected ITransformNode ')) {
-                        itransformCount++;
-                    } else if (itransformCount >= 6 && stripped.startsWith('protected Collider ')) {
-                        const offsetMatch = stripped.match(/0x[0-9A-Fa-f]+/);
-                        if (offsetMatch) {
-                            const fieldMatch = stripped.match(/protected Collider (\w+);/);
-                            results.push({
-                                label: 'AimbotVisible / Head-Collider',
-                                offset: offsetMatch[0],
-                                class: 'Player',
-                                typedef: 'N/A',
-                                line: stripped,
-                                type: 'Collider',
-                                field: fieldMatch ? fieldMatch[1] : 'Unknown'
-                            });
-                            break;
-                        }
-                    } else if (stripped && !stripped.startsWith('protected ITransformNode ') && !stripped.startsWith('protected Collider ')) {
-                        if (itransformCount < 6) itransformCount = 0;
-                    }
+                // --- AimbotVisible --- //both methodes
+                let found = false;
+
+// ---- Method 1: original ITransformNode count approach ----
+let itransformCount = 0;
+for (const line of lines) {
+    const stripped = line.trim();
+    if (stripped.startsWith('protected ITransformNode ')) {
+        itransformCount++;
+    } else if (itransformCount >= 6 && stripped.startsWith('protected Collider ')) {
+        const offsetMatch = stripped.match(/0x[0-9A-Fa-f]+/);
+        if (offsetMatch) {
+            const fieldMatch = stripped.match(/protected Collider (\w+);/);
+            results.push({
+                label: 'AimbotVisible / Head-Collider',
+                offset: offsetMatch[0],
+                class: 'Player',
+                typedef: 'N/A',
+                line: stripped,
+                type: 'Collider',
+                field: fieldMatch ? fieldMatch[1] : 'Unknown'
+            });
+            found = true;
+            break;
+        }
+    } else if (stripped && !stripped.startsWith('protected ITransformNode ') && !stripped.startsWith('protected Collider ')) {
+        if (itransformCount < 6) itransformCount = 0;
+    }
+}
+
+// ---- Method 2: fallback — anchor on NewPlayerAnimationSystemComponent, search backwards ----
+if (!found) {
+    let targetIndex = -1;
+
+    // First pass: find the anchor line
+    for (let i = 0; i < lines.length; i++) {
+        const stripped = lines[i].trim();
+        if (stripped.startsWith('protected NewPlayerAnimationSystemComponent ')) {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    // Second pass: search backwards from the anchor for 'protected Collider'
+    if (targetIndex > 0) {
+        for (let i = targetIndex - 1; i >= 0; i--) {
+            const stripped = lines[i].trim();
+            if (stripped.startsWith('protected Collider ')) {
+                const offsetMatch = stripped.match(/0x[0-9A-Fa-f]+/);
+                if (offsetMatch) {
+                    const fieldMatch = stripped.match(/protected Collider (\w+);/);
+                    results.push({
+                        label: 'AimbotVisible / Head-Collider',
+                        offset: offsetMatch[0],
+                        class: 'Player',
+                        typedef: 'N/A',
+                        line: stripped,
+                        type: 'Collider',
+                        field: fieldMatch ? fieldMatch[1] : 'Unknown'
+                    });
+                    found = true;
+                    break;
                 }
+            }
+        }
+    }
+}
 
                 // --- MainCameraTransform ---
                 for (const line of lines) {
