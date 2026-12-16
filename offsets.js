@@ -2400,7 +2400,7 @@ if (playerMatch2) {
                 'Player_IsDead': { pattern: 'private bool.*AttackableEntity', class: 'AttackableEntity', manual: 'In AttackableEntity, private bool' },
                 'Player_Name': { pattern: 'public uint ServerGameMusicShootingIndex', class: 'Player', manual: 'Find ServerGameMusicShootingIndex, 2 lines below' },
                 'XPose': { pattern: 'public Player\\..*public float', class: 'PlayerNetwork', manual: 'In PlayerNetwork nested class, between Player.* and float' },
-                'AimbotVisible': { pattern: 'protected ITransformNode.*protected Collider', class: 'Player', manual: '6 ITransformNode lines then protected Collider' },
+                'AimbotVisible / Head-Collider': { pattern: 'protected ITransformNode.*protected Collider', class: 'Player', manual: '6 ITransformNode lines then protected Collider' },
                 'MainCameraTransform': { pattern: 'public Transform MainCameraTransform', class: 'Player', manual: 'In Player class, public Transform MainCameraTransform' },
                 'DictionaryEntities': { pattern: 'Dictionary<uint,\\s*ReplicationEntity>', class: 'MatchGame', manual: 'In MatchGame, Dictionary<uint, ReplicationEntity>' },
                 'sAim1 / IS_FIRING': { pattern: 'private bool <.*>k__BackingField', class: 'Player', manual: 'Same as IsFiring' },
