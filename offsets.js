@@ -1956,10 +1956,10 @@ if (!found) {
                 // --- BONES: Head, LeftWrist, Root, Spine, Hip, RightCalf, LeftCalf, RightFoot, LeftFoot, RightWrist, LeftHand, LeftShoulder, RightShoulder, RightWristJoint, LeftWristJoint, LeftElbow, RightElbow ---
                 // const boneLabels = [
                 //     { label: 'Head', offset: 2 },
-                //     { label: 'LeftWrist', offset: 1 },
+                //     { label: 'RightHand', offset: 1 },
                 //     { label: 'Spine', offset: 4 },
                 //     { label: 'Neck', offset: 4 },          // ✅ NEW — same offset as Spine
-                //     { label: 'Hip', offset: 6 },
+                //     { label: 'Hip', offset: 3 },
                 //     { label: 'Root', offset: 7 },
                 //     { label: 'RightCalf', offset: 8 },
                 //     { label: 'LeftCalf', offset: 9 },
@@ -1974,33 +1974,35 @@ if (!found) {
                 //     { label: 'RightElbow', offset: 19 },
                 //     { label: 'LeftElbow', offset: 20 }
                 // ];
+
                 const boneLabels = [
     { label: 'Head', offset: 2 },
-    { label: 'Neck', offset: 5 },
-    { label: 'Spine', offset: 5 },
-    { label: 'Hip', offset: 3 },
-    { label: 'Groin', offset: 7 },
-    { label: 'Root', offset: 8 },
-    { label: 'RootBone', offset: 9 },
+    { label: 'Neck', offset: 4 },
 
-    { label: 'RightAnkle', offset: 11 },
-    { label: 'LeftAnkle', offset: 10 },
-    { label: 'RightFoot', offset: 13 },
-    { label: 'LeftFoot', offset: 12 },
+    { label: 'RightShoulder', offset: 17 },
+    { label: 'LeftShoulder', offset: 16 },
+
+    { label: 'RightElbow', offset: 19 },
+    { label: 'LeftElbow', offset: 20 },
+
+    { label: 'RightWrist', offset: 17 },
+    { label: 'LeftWrist', offset: 18 },
 
     { label: 'RightHand', offset: 1 },
     { label: 'LeftHand', offset: 13 },
 
-    { label: 'LeftShoulder', offset: 16 },
-    { label: 'RightShoulder', offset: 17 },
+    { label: 'Hip', offset: 3 },
+    { label: 'Groin', offset: 6 },
 
-    { label: 'RightWrist', offset: 18 },
-    { label: 'LeftWrist', offset: 19 },
+    { label: 'RightAnkle', offset: 11 },
+    { label: 'LeftAnkle', offset: 10 },
 
-    { label: 'RightElbow', offset: 23 },
-    { label: 'LeftElbow', offset: 24 }
+    { label: 'RightFoot', offset: 13 },
+    { label: 'LeftFoot', offset: 12 },
+
+    { label: 'Root', offset: 7 },
+    { label: 'RootBone', offset: 8 }
 ];
-
                 for (let i = 0; i < lines.length; i++) {
                     const stripped = lines[i].trim();
                     if (stripped.startsWith('protected FollowCamera ')) {
