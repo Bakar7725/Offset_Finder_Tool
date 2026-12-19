@@ -9,6 +9,10 @@
     {
       "src": "offsets.js",
       "use": "@vercel/static"
+    },
+    {
+      "src": "so_parser.js",
+      "use": "@vercel/static"
     }
   ],
   "rewrites": [
