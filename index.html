@@ -46,7 +46,7 @@
         .brand-text p { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 4px; }
 
         .upload-box-container { margin-bottom: 16px; flex-shrink: 0; }
-        .upload-scanner { border: 1px dashed var(--border-color); border-radius: 12px; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(255, 255, 255, 0.02); }
+        .upload-scanner { position: relative; border: 1px dashed var(--border-color); border-radius: 12px; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(255, 255, 255, 0.02); }
         .upload-scanner:hover { border-color: var(--red-primary); background: rgba(255, 45, 85, 0.05); }
         .radar-wrap { position: relative; width: 50px; height: 50px; margin-bottom: 12px; display: grid; place-items: center; }
         .radar-ring { position: absolute; inset: 0; border: 2px solid var(--red-primary); border-radius: 50%; opacity: 0.3; }
@@ -402,6 +402,48 @@
         .summary-item.bones span { color: #ffa726; }
         .summary-item.missing span { color: var(--red-primary); }
 
+        /* =========================================
+           BINARY DROPPERS / POPUP / CALCULATOR
+           ========================================= */
+        .upload-scanner.compact { padding: 14px 12px; }
+        .upload-scanner.compact .radar-wrap { width: 38px; height: 38px; margin-bottom: 8px; }
+        .upload-scanner.compact h3 { font-size: 12px; margin-bottom: 2px; }
+        .upload-scanner.compact p { font-size: 9px; }
+        .upload-scanner.drag-over { border-color: var(--red-primary); background: rgba(255, 45, 85, 0.08); }
+        .upload-scanner.loaded { border-style: solid; border-color: #00e676; background: rgba(0, 230, 118, 0.05); }
+        .upload-scanner.loaded .radar-wrap { display: none; }
+        .drop-file-name { display: none; margin-top: 6px; font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #00e676; word-break: break-all; max-width: 100%; }
+        .upload-scanner.loaded .drop-file-name { display: block; }
+        .drop-hint-icon { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--red-primary); color: #fff; font-family: var(--font-ui); font-size: 11px; font-weight: 700; display: none; align-items: center; justify-content: center; cursor: help; box-shadow: 0 2px 8px rgba(255, 45, 85, 0.4); }
+        .drop-hint-icon.show { display: flex; }
+        .tool-status { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); margin-top: 8px; line-height: 1.6; word-break: break-word; }
+        .tool-status.ok { color: #00e676; }
+        .tool-status.err { color: var(--red-primary); }
+        .tool-results { display: none; flex-direction: column; gap: 6px; margin-top: 10px; }
+        .tool-results.show { display: flex; }
+
+        /* FLOATING BUTTONS (bottom right corner) */
+        .fab-row { position: fixed; right: 22px; bottom: 22px; display: flex; gap: 12px; z-index: 500; }
+        .vm-fab { width: 52px; height: 52px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--red-primary); color: var(--red-primary); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 45, 85, 0.35); transition: all .25s; }
+        .vm-fab:hover { background: var(--red-primary); color: #fff; box-shadow: 0 6px 20px rgba(255, 45, 85, 0.55); }
+        .vm-fab svg { width: 22px; height: 22px; fill: currentColor; }
+
+        /* VIEWMATRIX / PROJECTION MATRIX POPUP */
+        .vm-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .vm-overlay[hidden] { display: none; }
+        body.vm-open { overflow: hidden; }
+        .vm-modal { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; }
+        .vm-modal--sm { max-width: 420px; }
+        .vm-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border-color); }
+        .vm-title { font-family: var(--font-ui); font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+        .vm-close { background: none; border: 1px solid var(--border-color); color: var(--text-muted); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .vm-close:hover { border-color: var(--red-primary); color: var(--red-primary); }
+        .vm-body { padding: 18px; }
+        .calc-field { margin-bottom: 10px; }
+        .calc-field label { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-bottom: 5px; }
+        .calc-field input { width: 100%; background: #000; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-main); font-family: var(--font-mono); font-size: 11px; padding: 8px; outline: none; box-sizing: border-box; }
+        .calc-field input:focus { border-color: var(--red-primary); }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
@@ -477,6 +519,9 @@
             .btn-icon svg { width: 12px; height: 12px; }
             .modal-body { font-size: 9px !important; padding: 10px !important; line-height: 1.3 !important; }
             
+            .vm-modal { width: 96%; max-height: 94vh; }
+            .vm-body { padding: 12px; }
+
             .summary-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0; }
             .summary-item { padding: 10px; }
             .summary-item h5 { font-size: 9px; margin-bottom: 4px; }
@@ -547,9 +592,28 @@
                         </div>
                     </div>
                     <h3><span>Click to upload</span></h3>
-                    <p>or drag & drop (Max 6 files)</p>
+                    <p>dump.cs / .txt</p>
+                    <p class="drop-file-name" id="dumpFileName"></p>
                     <input type="file" id="fileInput" accept=".cs,.txt">
                 </div>
+
+                <!-- SAME-STYLE DROPper: libil2cpp.so (InitBase + Clothes) -->
+                <div class="upload-scanner compact" id="dropIl2cpp" tabindex="0">
+                    <div class="radar-wrap">
+                        <div class="radar-ring"></div>
+                        <div class="radar-ring"></div>
+                        <div class="radar-sweep"></div>
+                        <div class="radar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                        </div>
+                    </div>
+                    <h3><span>libil2cpp.so</span></h3>
+                    <p>InitBase &amp; Clothes decode (.so only)</p>
+                    <span class="drop-hint-icon" id="il2cppHint" title="need dump cs">!</span>
+                    <p class="drop-file-name" id="il2cppFileName"></p>
+                    <input type="file" id="il2cppInput" accept=".so" hidden>
+                </div>
+                <div class="tool-status" id="il2cppStatus"></div>
             </div>
             
             <div class="status-bar" id="status"></div>
@@ -635,8 +699,80 @@
                     <div class="block-grid" id="bonesOutput"></div>
                 </div>
             </div>
+
         </main>
 
+    </div>
+
+    <!-- FLOATING BUTTONS: Transform Calculator (left) + ViewMatrix (right) -->
+    <div class="fab-row">
+        <button class="vm-fab" id="btnCalc" title="Transform Calculator">
+            <svg viewBox="0 0 24 24" fill-rule="evenodd"><path d="M19 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 7h10v3H7V7zm1 5h2v2H8v-2zm3 0h2v2h-2v-2zm3 0h2v2h-2v-2zm-6 3.5h2v2H8v-2zm3 0h2v2h-2v-2zm3 0h2v2h-2v-2z"/></svg>
+        </button>
+        <button class="vm-fab" id="btnViewMatrix" title="ViewMatrix / ProjectionMatrix">
+            <svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+        </button>
+    </div>
+
+    <!-- VIEWMATRIX / PROJECTION MATRIX POPUP -->
+    <div class="vm-overlay" id="vmPopup" hidden>
+        <div class="vm-modal" role="dialog" aria-modal="true" aria-label="ViewMatrix Finder">
+            <div class="vm-head">
+                <div class="vm-title">ViewMatrix / Projection Matrix</div>
+                <button class="vm-close" id="vmClose" title="Close">✕</button>
+            </div>
+            <div class="vm-body">
+
+                <div class="upload-scanner" id="vmDrop" tabindex="0">
+                    <div class="radar-wrap">
+                        <div class="radar-ring"></div>
+                        <div class="radar-ring"></div>
+                        <div class="radar-sweep"></div>
+                        <div class="radar-icon">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+                        </div>
+                    </div>
+                    <h3><span>Drop libunity.so here</span></h3>
+                    <p>or click to browse (.so only)</p>
+                    <p class="drop-file-name" id="unityFileName"></p>
+                    <input type="file" id="vmFileInput" accept=".so" hidden>
+                </div>
+                <div class="tool-status" id="vmStatus"></div>
+                <div class="tool-results" id="vmResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRANSFORM CALCULATOR POPUP (separate) -->
+    <div class="vm-overlay" id="calcPopup" hidden>
+        <div class="vm-modal vm-modal--sm" role="dialog" aria-modal="true" aria-label="Transform Calculator">
+            <div class="vm-head">
+                <div class="vm-title">Transform Calculator</div>
+                <button class="vm-close" id="calcClose" title="Close">✕</button>
+            </div>
+            <div class="vm-body">
+                <div class="calc-field">
+                    <label>TransformIndex / TransformMatrix</label>
+                    <input type="text" id="calcX" value="0x" placeholder="0x" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="calc-field">
+                    <label>Old ViewMatrix</label>
+                    <input type="text" id="calcY" value="0x" placeholder="0x" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="calc-field">
+                    <label>Current ViewMatrix</label>
+                    <input type="text" id="calcZ" value="0x" placeholder="0x" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="offset-card">
+                    <div class="offset-card-inner">
+                        <div class="offset-card-left">
+                            <span class="offset-name">Transform</span>
+                        </div>
+                        <span class="offset-value" id="calcResult" title="Click to copy">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL POPUP -->
@@ -659,6 +795,7 @@
             <div class="modal-body" id="modalContent"></div>
         </div>
     </div>
+<script src="so_parser.js"></script>
 <script src="offsets.js"></script>
     <script>
         (function() {
@@ -811,7 +948,7 @@
             dropZone.addEventListener('click', () => fileInput.click());
             
             fileInput.addEventListener('change', (e) => {
-                if (e.target.files.length > 0) handleNewFile(e.target.files[0]);
+                if (e.target.files.length > 0) routeFile(e.target.files[0]);
                 fileInput.value = ''; 
             });
 
@@ -819,15 +956,10 @@
             dropZone.addEventListener('dragleave', () => { dropZone.style.borderColor = ''; });
             dropZone.addEventListener('drop', (e) => {
                 e.preventDefault(); dropZone.style.borderColor = '';
-                if (e.dataTransfer.files.length > 0) handleNewFile(e.dataTransfer.files[0]);
+                if (e.dataTransfer.files.length > 0) routeFile(e.dataTransfer.files[0]);
             });
 
             async function handleNewFile(file) {
-                if (uploadedFiles.length >= 6) {
-                    alert("Maximum 6 files allowed. Please remove a file first.");
-                    return;
-                }
-
                 status.textContent = `Processing ${file.name}...`;
                 status.className = 'status-bar show';
 
@@ -850,12 +982,16 @@
                         results: results,
                         general: generalResults,
                         bones: bonesResults,
-                        missing: missing
+                        missing: missing,
+                        rvas: (window.FHBinary && FHBinary.extractBinaryRvas) ? FHBinary.extractBinaryRvas(content) : { initBaseRva: null, wardrobeRva: null }
                     };
 
+                    uploadedFiles.length = 0; // one dump at a time — replace
                     uploadedFiles.unshift(fileObj); 
                     renderFileList();
                     selectFile(0); 
+                    dropZone.classList.add('loaded');
+                    setDropName('dump', file);
                     status.className = 'status-bar'; 
 
                 } catch (err) {
@@ -960,6 +1096,9 @@
 
                 // Ensure filters apply cleanly
                 applySearchFilter();
+
+                // Re-run binary decoders for the newly active dump (uses its RVAs)
+                reapplyBinaryDecoders();
             }
 
             window.removeFile = function(index) {
@@ -974,6 +1113,9 @@
                     generalBox.classList.remove('show');
                     bonesBox.classList.remove('show');
                     mobileHeaderTitle.innerHTML = `<span class="dot"></span> Live Extracted Data`;
+                    dropZone.classList.remove('loaded');
+                    clearDropName('dump');
+                    updateIl2cppHint();
                 } else {
                     selectFile(0);
                 }
@@ -996,7 +1138,7 @@
                                 <span class="offset-name">${res.label}</span>
                                 <span class="offset-source">${cleanLine}</span>
                             </div>
-                            <span class="offset-value">${res.offset}</span>
+                            <span class="offset-value" data-copy="${res.offset}" title="Click to copy">${res.offset}</span>
                         </div>
                     `;
                     container.appendChild(card);
@@ -1161,6 +1303,307 @@
                 if (activeFileIndex === -1) return;
                 showSummaryForFile(activeFileIndex);
             });
+
+            // ==========================================================
+            // BINARY DECODERS (libil2cpp.so / libunity.so) + CALCULATOR
+            // ==========================================================
+            const dropIl2cpp = document.getElementById('dropIl2cpp');
+            const il2cppInput = document.getElementById('il2cppInput');
+            const il2cppStatus = document.getElementById('il2cppStatus');
+            const il2cppHint = document.getElementById('il2cppHint');
+            const btnViewMatrix = document.getElementById('btnViewMatrix');
+            const vmPopup = document.getElementById('vmPopup');
+            const vmDrop = document.getElementById('vmDrop');
+            const vmFileInput = document.getElementById('vmFileInput');
+            const vmStatus = document.getElementById('vmStatus');
+            const vmResults = document.getElementById('vmResults');
+            const vmClose = document.getElementById('vmClose');
+            const calcXEl = document.getElementById('calcX');
+            const calcYEl = document.getElementById('calcY');
+            const calcZEl = document.getElementById('calcZ');
+            const calcResult = document.getElementById('calcResult');
+
+            let soElf = null, soFileInfo = '';
+            let unityElf = null, unityDec = null;
+
+            // ---- filled-dropper filename lines ----
+            const calcPopup = document.getElementById('calcPopup');
+            const calcClose = document.getElementById('calcClose');
+            const btnCalc = document.getElementById('btnCalc');
+
+            function setDropName(which, file) {
+                const nameEl = document.getElementById(which + 'FileName');
+                if (nameEl) nameEl.textContent = file.name;
+            }
+            function clearDropName(which) {
+                const nameEl = document.getElementById(which + 'FileName');
+                if (nameEl) nameEl.textContent = '';
+            }
+
+            function fallbackCopyValue(text, done) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                document.body.removeChild(ta);
+                if (done) done();
+            }
+
+            function copyValue(text, btn) {
+                if (!text) return;
+                const done = () => {
+                    if (btn) {
+                        const old = btn.textContent;
+                        btn.textContent = 'COPIED!';
+                        btn.classList.add('copied');
+                        setTimeout(() => { btn.textContent = old; btn.classList.remove('copied'); }, 1200);
+                    }
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyValue(text, done));
+                } else fallbackCopyValue(text, done);
+            }
+
+            // Click-to-copy on any [data-copy] element (decoded value chips)
+            document.addEventListener('click', (e) => {
+                const t = e.target.closest ? e.target.closest('[data-copy]') : null;
+                if (t) copyValue(t.getAttribute('data-copy'), null);
+            });
+
+            function upsertGeneralEntry(entry) {
+                if (activeFileIndex === -1) return;
+                const data = uploadedFiles[activeFileIndex];
+                const gi = data.general.findIndex(r => r.label === entry.label);
+                if (gi >= 0) data.general[gi] = entry; else data.general.push(entry);
+                const ri = data.results.findIndex(r => r.label === entry.label);
+                if (ri >= 0) data.results[ri] = entry; else data.results.push(entry);
+            }
+
+            function refreshActiveOutputs() {
+                if (activeFileIndex === -1) return;
+                const data = uploadedFiles[activeFileIndex];
+                renderCards(data.general, generalOutput);
+                generalHeaderCount.textContent = data.general.length;
+                if (data.general.length > 0) generalBox.classList.add('show');
+                applySearchFilter();
+            }
+
+            // Small 'dump file need' text on the il2cpp dropper when a .so is
+            // loaded but no dump.cs is present yet.
+            function updateIl2cppHint() {
+                if (!il2cppHint) return;
+                const show = !!soElf && activeFileIndex === -1;
+                il2cppHint.classList.toggle('show', show);
+            }
+
+            // ---- libil2cpp.so dropper: InitBase + Clothes -> General Offsets ----
+            async function applySoDecode() {
+                updateIl2cppHint();
+                if (!soElf) return;
+                if (activeFileIndex === -1) return; // 'need dump cs' hint icon is showing
+                const data = uploadedFiles[activeFileIndex];
+                const rvas = data.rvas || {};
+                if (!rvas.initBaseRva && !rvas.wardrobeRva) {
+                    il2cppStatus.textContent = 'No InitBase/Clothes RVAs in ' + data.name;
+                    il2cppStatus.className = 'tool-status err';
+                    return;
+                }
+                il2cppStatus.textContent = 'Decoding...';
+                il2cppStatus.className = 'tool-status';
+                let got = 0;
+                try {
+                    if (rvas.initBaseRva) {
+                        const init = await FHBinary.decodeInitBase(soElf, rvas.initBaseRva);
+                        if (init.initBaseVAddr) {
+                            upsertGeneralEntry({ label: 'InitBase', offset: init.initBaseVAddr, class: 'Global', typedef: 'N/A', line: 'GameFacade TypeInfo table pointer (decoded from libil2cpp.so)', type: 'pointer', field: 'InitBase' });
+                            got++;
+                        }
+                    }
+                    if (rvas.wardrobeRva) {
+                        const clothes = await FHBinary.decodeClothes(soElf, rvas.wardrobeRva);
+                        if (clothes) {
+                            upsertGeneralEntry({ label: 'Clothes', offset: clothes.addrHex, class: 'AvatarWardrobeData', typedef: 'N/A', line: 'AvatarWardrobeData TypeInfo slot (decoded from libil2cpp.so get_EffectForceShow)', type: 'pointer', field: 'Clothes' });
+                            got++;
+                        }
+                    }
+                } catch (e) {
+                    il2cppStatus.textContent = 'Decode error: ' + e.message;
+                    il2cppStatus.className = 'tool-status err';
+                    return;
+                }
+                if (got > 0) {
+                    il2cppStatus.textContent = 'InitBase & Clothes → General Offsets ✓';
+                    il2cppStatus.className = 'tool-status ok';
+                } else {
+                    il2cppStatus.textContent = 'Not decoded — .so does not match the dump';
+                    il2cppStatus.className = 'tool-status err';
+                }
+                refreshActiveOutputs();
+            }
+
+            async function handleIl2cppFile(file) {
+                if (!(file.name || '').toLowerCase().endsWith('.so')) {
+                    il2cppStatus.textContent = 'Only .so files supported here.';
+                    il2cppStatus.className = 'tool-status err';
+                    return;
+                }
+                il2cppStatus.textContent = 'Parsing ' + file.name + '...';
+                il2cppStatus.className = 'tool-status';
+                try {
+                    soElf = await FHBinary.parseElf(file);
+                    soFileInfo = file.name + ' (' + (soElf.is64 ? 'ARM64' : 'ARMv7') + ')';
+                    dropIl2cpp.classList.add('loaded');
+                    setDropName('il2cpp', file);
+                    await applySoDecode();
+                } catch (e) {
+                    soElf = null;
+                    dropIl2cpp.classList.remove('loaded');
+                    il2cppStatus.textContent = 'ELF parse error: ' + e.message;
+                    il2cppStatus.className = 'tool-status err';
+                }
+            }
+
+            // ---- ViewMatrix / ProjectionMatrix popup (libunity.so) ----
+            function openVmPopup() {
+                if (vmPopup) { vmPopup.hidden = false; document.body.classList.add('vm-open'); }
+            }
+            function closeVmPopup() {
+                if (vmPopup) { vmPopup.hidden = true; if (!calcPopup || calcPopup.hidden) document.body.classList.remove('vm-open'); }
+            }
+            function openCalcPopup() {
+                if (calcPopup) { calcPopup.hidden = false; document.body.classList.add('vm-open'); }
+            }
+            function closeCalcPopup() {
+                if (calcPopup) { calcPopup.hidden = true; if (!vmPopup || vmPopup.hidden) document.body.classList.remove('vm-open'); }
+            }
+
+            function showUnityResults() {
+                if (!unityDec) return;
+                const projHex = FHBinary.decToHex(unityDec.proj);
+                const viewHex = FHBinary.decToHex(unityDec.view);
+                renderCards([
+                    { label: 'Projection Matrix', offset: projHex, line: 'Camera projection matrix (decoded from libunity.so)' },
+                    { label: 'ViewMatrix', offset: viewHex, line: 'Camera view / worldToCameraMatrix (decoded from libunity.so)' }
+                ], vmResults);
+                vmResults.classList.add('show');
+                upsertGeneralEntry({ label: 'Projection Matrix', offset: projHex, class: 'Camera', typedef: 'N/A', line: 'Camera projection matrix (decoded from libunity.so get_worldToCameraMatrix_Injected)', type: 'int', field: 'ProjectionMatrix' });
+                upsertGeneralEntry({ label: 'ViewMatrix', offset: viewHex, class: 'Camera', typedef: 'N/A', line: 'Camera view / worldToCameraMatrix (decoded from libunity.so)', type: 'int', field: 'ViewMatrix' });
+                refreshActiveOutputs();
+            }
+
+            async function handleUnityFile(file) {
+                if (!(file.name || '').toLowerCase().endsWith('.so')) {
+                    vmStatus.textContent = 'Only .so files supported here.';
+                    vmStatus.className = 'tool-status err';
+                    return;
+                }
+                openVmPopup();
+                vmDrop.classList.remove('loaded');
+                vmResults.innerHTML = '';
+                vmResults.classList.remove('show');
+                vmStatus.textContent = 'Parsing ' + file.name + '...';
+                vmStatus.className = 'tool-status';
+                try {
+                    const elf = await FHBinary.parseElf(file);
+                    unityElf = elf;
+                    vmStatus.textContent = 'Decoding Projection Matrix & ViewMatrix...';
+                    const bytes = new Uint8Array(await file.arrayBuffer());
+                    const dbg = [];
+                    const dec = FHBinary.decodeUnityCamera(bytes, elf.segments, elf.is64, dbg);
+                    if (!dec) {
+                        unityDec = null;
+                        vmStatus.textContent = 'Not found in this libunity.so';
+                        vmStatus.className = 'tool-status err';
+                        if (dbg.length) console.warn('libunity decode debug:\n' + dbg.join('\n'));
+                        return;
+                    }
+                    unityDec = dec;
+                    vmDrop.classList.add('loaded');
+                    setDropName('unity', file);
+                    showUnityResults();
+                    vmStatus.textContent = 'Projection Matrix & ViewMatrix decoded ✓';
+                    vmStatus.className = 'tool-status ok';
+                } catch (e) {
+                    unityElf = null; unityDec = null;
+                    vmStatus.textContent = 'Error: ' + e.message;
+                    vmStatus.className = 'tool-status err';
+                }
+            }
+
+            // Re-apply decoded binary offsets when the active dump switches
+            function reapplyBinaryDecoders() {
+                if (soElf) applySoDecode();
+                else updateIl2cppHint();
+                if (unityDec) showUnityResults();
+            }
+
+            // The top dropper accepts dump.cs / .txt ONLY — .so files belong
+            // in the il2cpp dropper below or the ViewMatrix popup.
+            function routeFile(file) {
+                const lower = (file.name || '').toLowerCase();
+                if (lower.endsWith('.so')) {
+                    status.textContent = 'Only dump.cs / .txt here — drop libil2cpp.so in the box below, or open ViewMatrix / ProjectionMatrix for libunity.so.';
+                    status.className = 'status-bar show error';
+                    return;
+                }
+                if (lower.endsWith('.cs') || lower.endsWith('.txt')) {
+                    handleNewFile(file);
+                } else {
+                    status.textContent = 'Unsupported file: ' + file.name + ' — use dump.cs / .txt.';
+                    status.className = 'status-bar show error';
+                }
+            }
+
+            function bindToolDrop(dropEl, inputEl, handler) {
+                if (!dropEl || !inputEl) return;
+                dropEl.addEventListener('click', (e) => { if (e.target !== inputEl) { inputEl.value = ''; inputEl.click(); } });
+                dropEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputEl.click(); } });
+                inputEl.addEventListener('click', (e) => { inputEl.value = ''; e.stopPropagation(); });
+                inputEl.addEventListener('change', () => {
+                    if (inputEl.files && inputEl.files[0]) handler(inputEl.files[0]);
+                    inputEl.value = '';
+                });
+                dropEl.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.classList.add('drag-over'); });
+                dropEl.addEventListener('dragleave', () => dropEl.classList.remove('drag-over'));
+                dropEl.addEventListener('drop', (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    dropEl.classList.remove('drag-over');
+                    if (e.dataTransfer.files && e.dataTransfer.files[0]) handler(e.dataTransfer.files[0]);
+                });
+            }
+            bindToolDrop(dropIl2cpp, il2cppInput, handleIl2cppFile);
+            bindToolDrop(vmDrop, vmFileInput, handleUnityFile);
+
+            // ---- Transform Calculator (inside the popup): X + ((Y - Z) / 2) ----
+            function updateCalc() {
+                [calcXEl, calcYEl, calcZEl].forEach(inp => {
+                    if (!inp) return;
+                    let v = inp.value.trim();
+                    while (/^0x0x/i.test(v)) v = v.slice(2);
+                    if (v !== inp.value) inp.value = v;
+                });
+                const res = FHBinary.transformCalc(calcXEl.value, calcYEl.value, calcZEl.value);
+                calcResult.textContent = res ? (res.hex + '  (' + res.dec + ')') : '—';
+                if (res) calcResult.setAttribute('data-copy', res.hex);
+                else calcResult.removeAttribute('data-copy');
+            }
+            [calcXEl, calcYEl, calcZEl].forEach(inp => {
+                if (!inp) return;
+                inp.addEventListener('input', updateCalc);
+                inp.addEventListener('focus', () => { if (inp.value === '0x') { try { inp.setSelectionRange(2, 2); } catch (e) {} } });
+                inp.addEventListener('blur', () => { if (!inp.value.trim()) { inp.value = '0x'; updateCalc(); } });
+            });
+            // ---- popup open/close wiring ----
+            if (btnViewMatrix) btnViewMatrix.addEventListener('click', openVmPopup);
+            if (vmClose) vmClose.addEventListener('click', closeVmPopup);
+            if (vmPopup) vmPopup.addEventListener('click', (e) => { if (e.target === vmPopup) closeVmPopup(); });
+            if (btnCalc) btnCalc.addEventListener('click', openCalcPopup);
+            if (calcClose) calcClose.addEventListener('click', closeCalcPopup);
+            if (calcPopup) calcPopup.addEventListener('click', (e) => { if (e.target === calcPopup) closeCalcPopup(); });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeCalcPopup(); closeVmPopup(); } });
+            updateIl2cppHint();
+            updateCalc();
 
             btnAntiHack.addEventListener('click', () => openModal('Anti-Cheat Guide', getAntiHackGuide(), 'AntiCheat_Guide.txt'));
             btnInitBase.addEventListener('click', () => openModal('InitBase Finder Guide', getInitBaseGuide(), 'InitBaseFinder_Guide.txt'));
