@@ -924,51 +924,7 @@ for (let i = 0; i < lines.length; i++) {
         }
     }
 
-             // --- TimeToSkydiving & BagPackHidden (anchor: Is3PStopFire_WaitingChangeClipAnim) ---
-const skydiveAnchor = classBody.match(
-    /public\s+bool\s+Is3PStopFire_WaitingChangeClipAnim;\s*\/\/\s*0x[0-9A-Fa-f]+/
-);
-if (skydiveAnchor) {
-    // Search the lines following the anchor
-    const afterAnchor = classBody.slice(skydiveAnchor.index);
-    const anchorLines = afterAnchor.split('\n');
-
-    // TimeToSkydiving: "private float DGBEEJAFMNJ; // 0xAE0" within next 6 lines
-    for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
-        const ln = anchorLines[k].trim();
-        const m = ln.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
-        if (m) {
-            results.push({
-                label: 'TimeToSkydiving',
-                offset: m[2],
-                class: 'Player',
-                typedef: typedef,
-                line: ln,
-                type: 'float',
-                field: m[1]
-            });
-            break;
-        }
-    }
-
-    // BagPackHidden: "private bool FLFEJCPALLD; // 0xAE4" within next 6 lines
-    for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
-        const ln = anchorLines[k].trim();
-        const m = ln.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
-        if (m) {
-            results.push({
-                label: 'BagPackHidden',
-                offset: m[2],
-                class: 'Player',
-                typedef: typedef,
-                line: ln,
-                type: 'bool',
-                field: m[1]
-            });
-            break;
-        }
-    }
-}
+            
                 // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -1131,6 +1087,50 @@ for (let i = 0; i < lines.length; i++) {
                         });
                     }
                 }
+
+              const skydiveAnchor = classBody.match(
+                        /public\s+bool\s+Is3PStopFire_WaitingChangeClipAnim;\s*\/\/\s*0x[0-9A-Fa-f]+/
+                    );
+                    if (skydiveAnchor) {
+                        const anchorLines = classBody.slice(skydiveAnchor.index).split('\n');
+
+                        // TimeToSkydiving: private float DGBEEJAFMNJ; // 0xAE0
+                        for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
+                            const ln = anchorLines[k].trim();
+                            const m = ln.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                            if (m) {
+                                results.push({
+                                    label: 'TimeToSkydiving',
+                                    offset: m[2],
+                                    class: 'Player',
+                                    typedef: typedef,
+                                    line: ln,
+                                    type: 'float',
+                                    field: m[1]
+                                });
+                                break;
+                            }
+                        }
+
+                        // BagPackHidden: private bool FLFEJCPALLD; // 0xAE4
+                        for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
+                            const ln = anchorLines[k].trim();
+                            const m = ln.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                            if (m) {
+                                results.push({
+                                    label: 'BagPackHidden',
+                                    offset: m[2],
+                                    class: 'Player',
+                                    typedef: typedef,
+                                    line: ln,
+                                    type: 'bool',
+                                    field: m[1]
+                                });
+                                break;
+                            }
+                        }
+                    }
+                }   // ← closing brace of if (playerMatch)
 
                 // --- NoReload ---
                 const noreloadMatch = content.match(/public\s+bool\s+ShootNoReload;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
