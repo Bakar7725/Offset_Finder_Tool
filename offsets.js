@@ -1937,19 +1937,19 @@ if (!found) {
                 }
 
                 // --- ViewMatrix ---
-                const vmPattern = /\/\/\s*Namespace:\s*UnityEngine\.UIElements.*?internal\s+abstract\s+class\s+BaseRuntimePanel\s*:\s*Panel\s*\/\/\s*TypeDefIndex:\s*\d+\s*\n\{\s*\n.*?internal\s+Matrix4x4\s+panelToWorld;\s*\/\/\s*(0x[0-9A-Fa-f]+)/s;
-                const vmMatch = content.match(vmPattern);
-                if (vmMatch) {
-                    results.push({
-                        label: 'ViewMatrix',
-                        offset: vmMatch[1],
-                        class: 'BaseRuntimePanel',
-                        typedef: 'N/A',
-                        line: `internal Matrix4x4 panelToWorld; // ${vmMatch[1]}`,
-                        type: 'Matrix4x4',
-                        field: 'panelToWorld'
-                    });
-                }
+                // const vmPattern = /\/\/\s*Namespace:\s*UnityEngine\.UIElements.*?internal\s+abstract\s+class\s+BaseRuntimePanel\s*:\s*Panel\s*\/\/\s*TypeDefIndex:\s*\d+\s*\n\{\s*\n.*?internal\s+Matrix4x4\s+panelToWorld;\s*\/\/\s*(0x[0-9A-Fa-f]+)/s;
+                // const vmMatch = content.match(vmPattern);
+                // if (vmMatch) {
+                //     results.push({
+                //         label: 'ViewMatrix',
+                //         offset: vmMatch[1],
+                //         class: 'BaseRuntimePanel',
+                //         typedef: 'N/A',
+                //         line: `internal Matrix4x4 panelToWorld; // ${vmMatch[1]}`,
+                //         type: 'Matrix4x4',
+                //         field: 'panelToWorld'
+                //     });
+                // }
 
                 
 
@@ -2439,7 +2439,7 @@ if (playerMatch2) {
                 'pomba': { pattern: 'private bool <.*>k__BackingField', class: 'Player', manual: 'Same as IsFiring' },
                 'InSnowSlideWayDashing': { pattern: 'public bool InSnowSlideWayDashing', class: 'Player', manual: 'In Player, public bool InSnowSlideWayDashing' },
                 'GameTimer': { pattern: 'private float m_DeltaTime', class: 'TimeService', manual: 'In TimeService (GCommon), private float m_DeltaTime' },
-                'ViewMatrix': { pattern: 'internal Matrix4x4 panelToWorld', class: 'BaseRuntimePanel', manual: 'In BaseRuntimePanel, internal Matrix4x4 panelToWorld' },
+                // 'ViewMatrix': { pattern: 'internal Matrix4x4 panelToWorld', class: 'BaseRuntimePanel', manual: 'In BaseRuntimePanel, internal Matrix4x4 panelToWorld' },
                 'Player_ShadowBase': { pattern: 'public PlayerNetwork.*m_ShadowState', class: 'PlayerNetwork', manual: 'In PlayerNetwork, public PlayerNetwork.* m_ShadowState' },
                 'UnlimitedAmmo': {
                     pattern: 'public int TalentWeaponAmmoClip.*CompilerGenerated.*CompilerGenerated.*CompilerGenerated',
