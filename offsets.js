@@ -1073,7 +1073,7 @@ for (let i = 0; i < lines.length; i++) {
                         });
                     }
 
-                    // AimRotation
+                                    // AimRotation
                     const aimrotationMatch = classBody.match(/\[CompilerGenerated\]\s*\n\s*private\s+Quaternion\s+<(\w+)>k__BackingField;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
                     if (aimrotationMatch) {
                         results.push({
@@ -1086,15 +1086,14 @@ for (let i = 0; i < lines.length; i++) {
                             field: aimrotationMatch[1]
                         });
                     }
-                }
 
-              const skydiveAnchor = classBody.match(
+                    // === TimeToSkydiving & BagPackHidden (STILL INSIDE if (playerMatch)) ===
+                    const skydiveAnchor = classBody.match(
                         /public\s+bool\s+Is3PStopFire_WaitingChangeClipAnim;\s*\/\/\s*0x[0-9A-Fa-f]+/
                     );
                     if (skydiveAnchor) {
                         const anchorLines = classBody.slice(skydiveAnchor.index).split('\n');
 
-                        // TimeToSkydiving: private float DGBEEJAFMNJ; // 0xAE0
                         for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
                             const ln = anchorLines[k].trim();
                             const m = ln.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
@@ -1112,7 +1111,6 @@ for (let i = 0; i < lines.length; i++) {
                             }
                         }
 
-                        // BagPackHidden: private bool FLFEJCPALLD; // 0xAE4
                         for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
                             const ln = anchorLines[k].trim();
                             const m = ln.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
@@ -1130,8 +1128,9 @@ for (let i = 0; i < lines.length; i++) {
                             }
                         }
                     }
-                }   // ← closing brace of if (playerMatch)
+                }   // ← only ONE closing brace here (closes if (playerMatch))
 
+                
                 // --- NoReload ---
                 const noreloadMatch = content.match(/public\s+bool\s+ShootNoReload;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
                 if (noreloadMatch) {
