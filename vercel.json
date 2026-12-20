@@ -13,6 +13,10 @@
     {
       "src": "so_parser.js",
       "use": "@vercel/static"
+    },
+    {
+      "src": "logo.png",
+      "use": "@vercel/static"
     }
   ],
   "rewrites": [
