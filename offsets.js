@@ -1,4 +1,4 @@
- function getClothGuide() {
+function getClothGuide() {
     return `#####################################################################################################
 #####################################################################################################
 #                                                                                                   #
@@ -924,7 +924,6 @@ for (let i = 0; i < lines.length; i++) {
         }
     }
 
-            
                 // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -950,6 +949,52 @@ for (let i = 0; i < lines.length; i++) {
     }
     break; // anchor mil gaya, aage mat dhoondo
 }
+
+                             // --- TimeToSkydiving & BagPackHidden (anchor: Is3PStopFire_WaitingChangeClipAnim) ---
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line.includes('public bool Is3PStopFire_WaitingChangeClipAnim;')) continue;
+
+                    // TimeToSkydiving: private float ... // 0xAE0
+                    for (let j = i + 1; j < lines.length && j <= i + 6; j++) {
+                        const nextLine = lines[j].trim();
+                        const m = nextLine.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                        if (m) {
+                            results.push({
+                                label: 'TimeToSkydiving',
+                                offset: m[2],
+                                class: 'Player',
+                                typedef: 'N/A',
+                                line: nextLine,
+                                type: 'float',
+                                field: m[1]
+                            });
+                            break;
+                        }
+                    }
+
+                    // BagPackHidden: private bool ... // 0xAE4
+                    for (let j = i + 1; j < lines.length && j <= i + 6; j++) {
+                        const nextLine = lines[j].trim();
+                        const m = nextLine.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                        if (m) {
+                            results.push({
+                                label: 'BagPackHidden',
+                                offset: m[2],
+                                class: 'Player',
+                                typedef: 'N/A',
+                                line: nextLine,
+                                type: 'bool',
+                                field: m[1]
+                            });
+                            break;
+                        }
+                    }
+
+                    break; // anchor mil gaya, aage mat dhoondo
+                }
+
+             // --- LootTransformComponent: direct find 'private LTransform lTransform; // 0x...' ---
 
              // --- LootTransformComponent: direct find 'private LTransform lTransform; // 0x...' ---
 for (let i = 0; i < lines.length; i++) {
@@ -1073,7 +1118,7 @@ for (let i = 0; i < lines.length; i++) {
                         });
                     }
 
-                                    // AimRotation
+                    // AimRotation
                     const aimrotationMatch = classBody.match(/\[CompilerGenerated\]\s*\n\s*private\s+Quaternion\s+<(\w+)>k__BackingField;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
                     if (aimrotationMatch) {
                         results.push({
@@ -1086,51 +1131,8 @@ for (let i = 0; i < lines.length; i++) {
                             field: aimrotationMatch[1]
                         });
                     }
+                }
 
-                    // === TimeToSkydiving & BagPackHidden (STILL INSIDE if (playerMatch)) ===
-                    const skydiveAnchor = classBody.match(
-                        /public\s+bool\s+Is3PStopFire_WaitingChangeClipAnim;\s*\/\/\s*0x[0-9A-Fa-f]+/
-                    );
-                    if (skydiveAnchor) {
-                        const anchorLines = classBody.slice(skydiveAnchor.index).split('\n');
-
-                        for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
-                            const ln = anchorLines[k].trim();
-                            const m = ln.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
-                            if (m) {
-                                results.push({
-                                    label: 'TimeToSkydiving',
-                                    offset: m[2],
-                                    class: 'Player',
-                                    typedef: typedef,
-                                    line: ln,
-                                    type: 'float',
-                                    field: m[1]
-                                });
-                                break;
-                            }
-                        }
-
-                        for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
-                            const ln = anchorLines[k].trim();
-                            const m = ln.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
-                            if (m) {
-                                results.push({
-                                    label: 'BagPackHidden',
-                                    offset: m[2],
-                                    class: 'Player',
-                                    typedef: typedef,
-                                    line: ln,
-                                    type: 'bool',
-                                    field: m[1]
-                                });
-                                break;
-                            }
-                        }
-                    }
-                }   // ← only ONE closing brace here (closes if (playerMatch))
-
-                
                 // --- NoReload ---
                 const noreloadMatch = content.match(/public\s+bool\s+ShootNoReload;\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
                 if (noreloadMatch) {
@@ -2455,16 +2457,6 @@ if (playerMatch2) {
     class: 'Unknown',
     manual: 'Find "public class MultiLineFireConfig // TypeDefIndex:", go back 2 type declarations, verify field order (private AttackableEntity, skip, private Transform), then go back 2 more declarations and take its first field: private float <name>; // 0xC (noRecoil).'
 },
-             'TimeToSkydiving': {
-    pattern: 'public bool Is3PStopFire_WaitingChangeClipAnim',
-    class: 'Player',
-    manual: 'In Player class, find "public bool Is3PStopFire_WaitingChangeClipAnim; // 0xAD4", then take the next "private float <name>; // 0x..." (e.g. DGBEEJAFMNJ @ 0xAE0).'
-},
-'BagPackHidden': {
-    pattern: 'public bool Is3PStopFire_WaitingChangeClipAnim',
-    class: 'Player',
-    manual: 'In Player class, find "public bool Is3PStopFire_WaitingChangeClipAnim; // 0xAD4", then take the next "private bool <name>; // 0x..." (e.g. FLFEJCPALLD @ 0xAE4).'
-},
                 'CurrentBehaviour / CurrentObserver': { pattern: 'protected.*Dictionary<.*, int>', class: 'Unknown', manual: '4 protected lines, 4th has Dictionary<..., int>' },
                 'ObserverPlayer': { pattern: 'private Player.*k__BackingField', class: 'Unknown', manual: 'k__BackingField; followed by private Player' },
                 'MatchStatus': { pattern: 'private bool.*protected.*\\..*protected GameObject', class: 'Unknown', manual: 'private bool, protected TYPE.TYPE, protected GameObject' },
@@ -2549,6 +2541,16 @@ if (playerMatch2) {
     pattern: 'public bool recyling; //',
     class: 'Player',
     manual: 'Find "public bool recyling; //" then first "private bool <AnyWord>k__BackingField; // 0x..." in next 8 lines'
+},
+             'TimeToSkydiving': {
+    pattern: 'public bool Is3PStopFire_WaitingChangeClipAnim',
+    class: 'Player',
+    manual: 'In Player class, find "public bool Is3PStopFire_WaitingChangeClipAnim; // 0xAD4", then next "private float <name>; // 0x..." (e.g. DGBEEJAFMNJ @ 0xAE0).'
+},
+             'BagPackHidden': {
+    pattern: 'public bool Is3PStopFire_WaitingChangeClipAnim',
+    class: 'Player',
+    manual: 'In Player class, find "public bool Is3PStopFire_WaitingChangeClipAnim; // 0xAD4", then next "private bool <name>; // 0x..." (e.g. FLFEJCPALLD @ 0xAE4).'
 },
              'LootTransformComponent': {
     pattern: 'private LTransform lTransform; //',
