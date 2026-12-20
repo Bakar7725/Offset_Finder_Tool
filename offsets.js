@@ -924,6 +924,54 @@ for (let i = 0; i < lines.length; i++) {
         }
     }
 
+                                // --- IsGod & GodEndTime (anchor + sequence based) ---
+                // Anchor: public float ActionWinterLandDeerStartTime; // 0xB38
+                // Sequence after anchor: protected bool → private ResourceID → private bool (IsGod) → private float (GodEndTime)
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (!line.includes('public float ActionWinterLandDeerStartTime;')) continue;
+
+                    // Anchor mil gaya — ab aage sequence dhundo
+                    for (let j = i + 5; j < Math.min(i + 40, lines.length - 3); j++) {
+                        const l0 = lines[j].trim();
+                        const l1 = lines[j + 1].trim();
+                        const l2 = lines[j + 2].trim();
+                        const l3 = lines[j + 3].trim();
+
+                        if (!l0.startsWith('protected bool ')) continue;
+                        if (!l1.startsWith('private ResourceID ')) continue;
+                        if (!l2.startsWith('private bool ')) continue;
+                        if (!l3.startsWith('private float ')) continue;
+
+                        const m2 = l2.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                        const m3 = l3.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                        if (!m2 || !m3) continue;
+
+                        results.push({
+                            label: 'IsGod',
+                            offset: m2[2],
+                            class: 'Player',
+                            typedef: 'N/A',
+                            line: l2,
+                            type: 'bool',
+                            field: m2[1]
+                        });
+
+                        results.push({
+                            label: 'GodEndTime',
+                            offset: m3[2],
+                            class: 'Player',
+                            typedef: 'N/A',
+                            line: l3,
+                            type: 'float',
+                            field: m3[1]
+                        });
+
+                        break;
+                    }
+                    break; // anchor mil gaya, aage mat dhoondo
+                }
+
                 // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -2537,6 +2585,16 @@ if (playerMatch2) {
                     class: 'BaseProfileInfo',
                     manual: 'In BaseProfileInfo class, find "public int RankPoint; // 0x5C" (marked "-BRPoints").'
                 },
+                             'IsGod': {
+    pattern: 'protected bool ... private ResourceID ... private bool ... private float',
+    class: 'Player',
+    manual: 'In Player class, find sequence: "protected bool <name>; // 0x...", "private ResourceID <name>; // 0x...", "private bool <name>; // 0xBC4" (IsGod), "private float <name>; // 0xBC8" (GodEndTime). Skip [CompilerGenerated].'
+},
+             'GodEndTime': {
+    pattern: 'protected bool ... private ResourceID ... private bool ... private float',
+    class: 'Player',
+    manual: 'Same sequence as IsGod. IsGod = private bool (0xBC4), GodEndTime = next private float (0xBC8). Anchor: "public float ActionWinterLandDeerStartTime; // 0xB38".'
+},
              'isFemale': {
     pattern: 'public bool recyling; //',
     class: 'Player',
