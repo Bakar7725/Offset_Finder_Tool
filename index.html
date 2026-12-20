@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Offset Extractor — COW Game</title>
+    <link rel="icon" type="image/png" href="/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -39,11 +40,11 @@
 
         /* COMMON STYLES */
         .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-shrink: 0; }
-        .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--red-primary), var(--red-dark)); border-radius: 10px; display: grid; place-items: center; color: white; box-shadow: 0 4px 15px rgba(255, 45, 85, 0.3); }
-        .brand-icon svg { width: 22px; height: 22px; fill: currentColor; }
+        .brand-text { min-width: 0; }
         .brand-text h1 { font-family: var(--font-ui); font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: 0.5px; }
         .brand-text h1 span { color: var(--red-primary); }
         .brand-text p { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+        .brand-logo { width: 60px; height: 60px; object-fit: contain; flex: 0 0 auto; }
 
         .upload-box-container { margin-bottom: 16px; flex-shrink: 0; }
         .upload-scanner { position: relative; border: 1px dashed var(--border-color); border-radius: 12px; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(255, 255, 255, 0.02); }
@@ -473,15 +474,6 @@
                 gap: 10px;
                 padding-right: 40px; 
             }
-            .brand-icon { 
-                width: 32px; 
-                height: 32px; 
-                border-radius: 8px;
-            }
-            .brand-icon svg { 
-                width: 18px; 
-                height: 18px; 
-            }
             .brand-text h1 { 
                 font-size: 18px; 
             }
@@ -489,6 +481,7 @@
                 font-size: 9px; 
                 margin-top: 2px;
             }
+            .brand-logo { width: 48px; height: 48px; }
             
             /* Adjust Upload Box for Mobile */
             .upload-box-container { 
@@ -572,9 +565,7 @@
         <!-- MAIN SIDEBAR (Upload & File List) -->
         <aside class="sidebar active-tab" id="tabUpload">
             <div class="brand">
-                <div class="brand-icon">
-                    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                </div>
+                <img class="brand-logo" src="/logo.png" alt="Offset Extractor logo">
                 <div class="brand-text">
                     <h1>OFFSET <span>EXTRACTOR</span></h1>
                     <p>COW.GAMEPLAY DUMP</p>
@@ -1610,6 +1601,9 @@
             btnCloth.addEventListener('click', () => openModal('Cloth Offset Guide', getClothGuide(), 'ClothOffset_Guide.txt'));
 
         })();
+    </script>
+</body>
+</html>
     </script>
 </body>
 </html>
