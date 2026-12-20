@@ -924,6 +924,51 @@ for (let i = 0; i < lines.length; i++) {
         }
     }
 
+             // --- TimeToSkydiving & BagPackHidden (anchor: Is3PStopFire_WaitingChangeClipAnim) ---
+const skydiveAnchor = classBody.match(
+    /public\s+bool\s+Is3PStopFire_WaitingChangeClipAnim;\s*\/\/\s*0x[0-9A-Fa-f]+/
+);
+if (skydiveAnchor) {
+    // Search the lines following the anchor
+    const afterAnchor = classBody.slice(skydiveAnchor.index);
+    const anchorLines = afterAnchor.split('\n');
+
+    // TimeToSkydiving: "private float DGBEEJAFMNJ; // 0xAE0" within next 6 lines
+    for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
+        const ln = anchorLines[k].trim();
+        const m = ln.match(/^private\s+float\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+        if (m) {
+            results.push({
+                label: 'TimeToSkydiving',
+                offset: m[2],
+                class: 'Player',
+                typedef: typedef,
+                line: ln,
+                type: 'float',
+                field: m[1]
+            });
+            break;
+        }
+    }
+
+    // BagPackHidden: "private bool FLFEJCPALLD; // 0xAE4" within next 6 lines
+    for (let k = 1; k < Math.min(6, anchorLines.length); k++) {
+        const ln = anchorLines[k].trim();
+        const m = ln.match(/^private\s+bool\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+        if (m) {
+            results.push({
+                label: 'BagPackHidden',
+                offset: m[2],
+                class: 'Player',
+                typedef: typedef,
+                line: ln,
+                type: 'bool',
+                field: m[1]
+            });
+            break;
+        }
+    }
+}
                 // --- isFemale: find 'public bool recyling; //' then first 'private bool ... k__BackingField' in next 8 lines ---
 for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
@@ -2410,6 +2455,16 @@ if (playerMatch2) {
     pattern: 'public class MultiLineFireConfig',
     class: 'Unknown',
     manual: 'Find "public class MultiLineFireConfig // TypeDefIndex:", go back 2 type declarations, verify field order (private AttackableEntity, skip, private Transform), then go back 2 more declarations and take its first field: private float <name>; // 0xC (noRecoil).'
+},
+             'TimeToSkydiving': {
+    pattern: 'public bool Is3PStopFire_WaitingChangeClipAnim',
+    class: 'Player',
+    manual: 'In Player class, find "public bool Is3PStopFire_WaitingChangeClipAnim; // 0xAD4", then take the next "private float <name>; // 0x..." (e.g. DGBEEJAFMNJ @ 0xAE0).'
+},
+'BagPackHidden': {
+    pattern: 'public bool Is3PStopFire_WaitingChangeClipAnim',
+    class: 'Player',
+    manual: 'In Player class, find "public bool Is3PStopFire_WaitingChangeClipAnim; // 0xAD4", then take the next "private bool <name>; // 0x..." (e.g. FLFEJCPALLD @ 0xAE4).'
 },
                 'CurrentBehaviour / CurrentObserver': { pattern: 'protected.*Dictionary<.*, int>', class: 'Unknown', manual: '4 protected lines, 4th has Dictionary<..., int>' },
                 'ObserverPlayer': { pattern: 'private Player.*k__BackingField', class: 'Unknown', manual: 'k__BackingField; followed by private Player' },
