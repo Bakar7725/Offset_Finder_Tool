@@ -998,6 +998,90 @@ for (let i = 0; i < lines.length; i++) {
     break; // anchor mil gaya, aage mat dhoondo
 }
 
+                                // --- GlueWallCount (anchor + sequence based, skips extra lines) ---
+                // Anchor: public SafeReference<uint> PersonalShopUpgrade; // 0x1390
+                // Sequence BEFORE anchor: private float → private int (GlueWallCount) → private float → private bool
+                // Note: GlueWallCount is 2 lines BEFORE anchor (0x12AC vs 0x1390). Actually far above.
+                // Better: anchor is AFTER GlueWallCount. We scan BACKWARDS from anchor,
+                // OR use the sequence: private float → private int → private float → private bool
+                (function () {
+                    // Find anchor
+                    let anchorIdx = -1;
+                    for (let i = 0; i < lines.length; i++) {
+                        if (lines[i].trim().includes('public SafeReference<uint> PersonalShopUpgrade;')) {
+                            anchorIdx = i;
+                            break;
+                        }
+                    }
+
+                    if (anchorIdx === -1) {
+                        console.warn('[GlueWallCount] ❌ Anchor NOT found: "public SafeReference<uint> PersonalShopUpgrade;"');
+                        return;
+                    }
+
+                    console.log(`[GlueWallCount] ✅ Anchor found at line ${anchorIdx + 1}`);
+
+                    const collectFieldsBackward = (startIdx, maxScan, wanted) => {
+                        const found = [];
+                        for (let k = startIdx; k > Math.max(startIdx - maxScan, 0); k--) {
+                            const t = lines[k].trim();
+                            if (!t) continue;
+                            if (t.startsWith('//')) continue;
+                            if (t.startsWith('[') && t.includes(']')) continue;
+                            if (t === '{' || t === '}') continue;
+                            if (t.startsWith('public ') || t.startsWith('private ') ||
+                                t.startsWith('protected ') || t.startsWith('internal ')) {
+                                found.push({ line: t, idx: k });
+                                if (found.length >= wanted) break;
+                            }
+                        }
+                        return found.reverse(); // reverse to get chronological order (earliest → latest)
+                    };
+
+                    // Scan backwards from anchor (max 800 lines back) to find sequence
+                    // Sequence: private float → private int → private float → private bool
+                    //          (PNLIFEGGCHH) (HOAIACCBAPC) (CFJAOEKBFAP) (NHGMKAMOAKJ)
+                    //          (0x12A8)     (0x12AC=Glue) (0x12B0)    (0x12B4)
+                    // We find the LAST occurrence of this 4-pattern before anchor
+                    let found = false;
+
+                    for (let j = anchorIdx - 1; j > Math.max(anchorIdx - 800, 0); j--) {
+                        const fields = collectFieldsBackward(j, 20, 4);
+                        if (fields.length < 4) continue;
+
+                        const f0 = fields[0].line;
+                        const f1 = fields[1].line;
+                        const f2 = fields[2].line;
+                        const f3 = fields[3].line;
+
+                        if (!f0.startsWith('private float ')) continue;
+                        if (!f1.startsWith('private int ')) continue;
+                        if (!f2.startsWith('private float ')) continue;
+                        if (!f3.startsWith('private bool ')) continue;
+
+                        const m1 = f1.match(/^private\s+int\s+(\w+);\s*\/\/\s*(0x[0-9A-Fa-f]+)/);
+                        if (!m1) continue;
+
+                        results.push({
+                            label: 'GlueWallCount',
+                            offset: m1[2],
+                            class: 'Player',
+                            typedef: 'N/A',
+                            line: f1,
+                            type: 'int',
+                            field: m1[1]
+                        });
+
+                        console.log(`[GlueWallCount] ✅ GlueWallCount = ${m1[1]} @ ${m1[2]}`);
+                        found = true;
+                        break;
+                    }
+
+                    if (!found) {
+                        console.warn('[GlueWallCount] ❌ Sequence NOT found. Expected: private float → private int → private float → private bool');
+                    }
+                })();
+
                              // --- TimeToSkydiving & BagPackHidden (anchor: Is3PStopFire_WaitingChangeClipAnim) ---
                 for (let i = 0; i < lines.length; i++) {
                     const line = lines[i].trim();
@@ -2504,6 +2588,11 @@ if (playerMatch2) {
     pattern: 'public class MultiLineFireConfig',
     class: 'Unknown',
     manual: 'Find "public class MultiLineFireConfig // TypeDefIndex:", go back 2 type declarations, verify field order (private AttackableEntity, skip, private Transform), then go back 2 more declarations and take its first field: private float <name>; // 0xC (noRecoil).'
+},
+                             'GlueWallCount': {
+    pattern: 'public SafeReference<uint> PersonalShopUpgrade;',
+    class: 'Player',
+    manual: 'In Player class, find "public SafeReference<uint> PersonalShopUpgrade; // 0x1390", then scan BACKWARDS for sequence: private float → private int (GlueWallCount) → private float → private bool. Expected: HOAIACCBAPC @ 0x12AC. Skip [CompilerGenerated] / comments.'
 },
                 'CurrentBehaviour / CurrentObserver': { pattern: 'protected.*Dictionary<.*, int>', class: 'Unknown', manual: '4 protected lines, 4th has Dictionary<..., int>' },
                 'ObserverPlayer': { pattern: 'private Player.*k__BackingField', class: 'Unknown', manual: 'k__BackingField; followed by private Player' },
